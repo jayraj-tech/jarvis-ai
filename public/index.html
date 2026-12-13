@@ -456,17 +456,41 @@ async function sendChatMessage() {
     const chatInput = document.getElementById("chatInput");
     const message = chatInput.value.trim();
 
-    if (!message) {
-        return;
-    }
+    if (!message) return;
 
     chatInput.value = "";
-
     output.textContent = "You: " + message;
+    statusText.textContent = "THINKING...";
 
-    await processCommand(message.toLowerCase());
+    try {
+        const response = await fetch("/.netlify/functions/jarvis", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "AI connection failed");
+        }
+
+        if (data.reply) {
+            output.textContent = "JARVIS: " + data.reply;
+        } else {
+            output.textContent = "JARVIS returned an empty response.";
+        }
+
+    } catch (error) {
+        output.textContent = "Chat error: " + error.message;
+    } finally {
+        statusText.textContent = "SYSTEM ONLINE";
+    }
 }
-
 // SEND BUTTON
 document.getElementById("sendButton").addEventListener("click", sendChatMessage);
 
