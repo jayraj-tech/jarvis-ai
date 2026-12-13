@@ -80,14 +80,19 @@ Never pretend to be human. You are an AI assistant named JARVIS.`
         const result = await response.json();
 
         if (!response.ok) {
-            console.error("Gemini API error:", result);
-            return {
-                statusCode: 502,
-                body: JSON.stringify({
-                    error: "Gemini could not answer. Please check the API configuration."
-                })
-            };
-        }
+    console.error("Gemini API error:", result);
+
+    return {
+        statusCode: 502,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            error: result.error?.message || "Gemini API request failed",
+            status: result.error?.status || response.status
+        })
+    };
+}
 
         const reply = result.candidates?.[0]?.content?.parts
             ?.map(part => part.text || "")
