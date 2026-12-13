@@ -138,6 +138,45 @@ h1 {
         height: 90px;
     }
 }
+.chat-bar {
+    display: flex;
+    gap: 10px;
+    margin: 25px auto;
+    width: 100%;
+    max-width: 550px;
+}
+
+.chat-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #00d9ff;
+    border-radius: 25px;
+    outline: none;
+    background: #0b1425;
+    color: #ffffff;
+    font-size: 15px;
+    box-shadow: 0 0 10px #00d9ff44;
+}
+
+.chat-bar input::placeholder {
+    color: #8beeff;
+}
+
+.chat-bar button {
+    padding: 14px 20px;
+    border: 2px solid #00d9ff;
+    border-radius: 25px;
+    background: transparent;
+    color: #00d9ff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.chat-bar button:hover {
+    background: #00d9ff;
+    color: #050914;
+}
 </style>
 </head>
 
@@ -156,12 +195,21 @@ h1 {
     <button class="talk-button" onclick="startListening()">
         🎙️ TALK TO JARVIS
     </button>
+    <div class="chat-bar">
+    <input
+        type="text"
+        id="chatInput"
+        placeholder="Ask JARVIS anything..."
+    >
+    <button type="button" id="sendButton">SEND</button>
+</div>
 
     <p id="output">Hello! I am JARVIS. How can I help you?</p>
 
     <p class="status" id="status">SYSTEM ONLINE</p>
 
 </div>
+
 
 <script>
 const output = document.getElementById("output");
@@ -402,6 +450,32 @@ async function processCommand(command) {
         statusText.textContent = "SYSTEM ONLINE";
     }
 }
+// TEXT CHAT FUNCTIONALITY
+
+async function sendChatMessage() {
+    const chatInput = document.getElementById("chatInput");
+    const message = chatInput.value.trim();
+
+    if (!message) {
+        return;
+    }
+
+    chatInput.value = "";
+
+    output.textContent = "You: " + message;
+
+    await processCommand(message.toLowerCase());
+}
+
+// SEND BUTTON
+document.getElementById("sendButton").addEventListener("click", sendChatMessage);
+
+// PRESS ENTER TO SEND
+document.getElementById("chatInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendChatMessage();
+    }
+});
 </script>
 
 </body>
