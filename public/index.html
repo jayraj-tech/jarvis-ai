@@ -473,7 +473,9 @@ async function sendChatMessage() {
             })
         });
 
-        const data = await response.json();
+       const responseText = await response.text();
+console.log("JARVIS SERVER RESPONSE:", responseText);
+const data = JSON.parse(responseText);
 
         if (!response.ok) {
             throw new Error(data.error || "AI connection failed");
