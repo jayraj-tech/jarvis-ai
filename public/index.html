@@ -1,9 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
+<meta name="description" content="JARVIS - Personal Artificial Intelligence Assistant">
 <title>JARVIS - AI Assistant</title>
 
 <style>
@@ -22,51 +23,51 @@ body {
     justify-content: center;
     align-items: center;
     text-align: center;
+    overflow-x: hidden;
 }
 
 .container {
     width: 90%;
     max-width: 700px;
+    padding: 30px 15px;
 }
 
 h1 {
-    font-size: 55px;
-    letter-spacing: 12px;
-    text-shadow: 0 0 20px #00d9ff;
+    font-size: 48px;
+    letter-spacing: 8px;
+    text-shadow: 0 0 15px #00d9ff;
+    margin-bottom: 10px;
 }
 
 .subtitle {
-    color: #8caab9;
-    margin-top: 15px;
+    font-size: 13px;
     letter-spacing: 4px;
+    color: #8beeff;
+    margin-bottom: 55px;
 }
 
 .reactor {
-    width: 210px;
-    height: 210px;
+    width: 190px;
+    height: 190px;
     border: 3px solid #00d9ff;
     border-radius: 50%;
-    margin: 45px auto;
+    margin: 0 auto 45px;
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 0 25px #00d9ff,
+    box-shadow: 0 0 20px #00d9ff,
                 inset 0 0 25px #00d9ff;
     animation: glow 2s infinite alternate;
 }
 
 .core {
-    width: 100px;
-    height: 100px;
+    width: 110px;
+    height: 110px;
     border: 3px solid #00d9ff;
     border-radius: 50%;
-    box-shadow: 0 0 25px #00d9ff;
-}
-
-.status {
-    color: #00ffae;
-    letter-spacing: 3px;
-    font-size: 14px;
+    box-shadow: 0 0 25px #00d9ff,
+                inset 0 0 20px #00d9ff;
+    animation: rotate 5s linear infinite;
 }
 
 @keyframes glow {
@@ -76,10 +77,67 @@ h1 {
     }
     to {
         box-shadow: 0 0 40px #00d9ff,
-                    inset 0 0 35px #00d9ff;
+                    inset 0 0 30px #00d9ff;
     }
 }
 
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.talk-button {
+    background: transparent;
+    color: #00d9ff;
+    border: 2px solid #00d9ff;
+    padding: 16px 30px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 15px #00d9ff;
+    transition: 0.3s;
+}
+
+.talk-button:hover {
+    background: #00d9ff;
+    color: #050914;
+    box-shadow: 0 0 30px #00d9ff;
+}
+
+#output {
+    margin-top: 35px;
+    min-height: 60px;
+    line-height: 1.7;
+    font-size: 17px;
+    color: #b8f5ff;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    margin-top: 20px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #5bbed2;
+}
+
+@media (max-width: 500px) {
+    h1 {
+        font-size: 36px;
+        letter-spacing: 5px;
+    }
+
+    .reactor {
+        width: 160px;
+        height: 160px;
+    }
+
+    .core {
+        width: 90px;
+        height: 90px;
+    }
+}
 </style>
 </head>
 
@@ -89,237 +147,262 @@ h1 {
 
     <h1>J.A.R.V.I.S.</h1>
 
-    <p class="subtitle">
-        PERSONAL ARTIFICIAL INTELLIGENCE
-    </p>
+    <p class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</p>
 
     <div class="reactor">
         <div class="core"></div>
     </div>
 
-   
-    
-<br><br>
+    <button class="talk-button" onclick="startListening()">
+        🎙️ TALK TO JARVIS
+    </button>
 
-<button onclick="startListening()" 
-style="
-    background: transparent;
-    color: #00d9ff;
-    border: 2px solid #00d9ff;
-    padding: 15px 35px;
-    border-radius: 30px;
-    font-size: 16px;
-    cursor: pointer;
-    box-shadow: 0 0 15px #00d9ff;
-">
-🎙️ TALK TO JARVIS
-</button>
+    <p id="output">Hello! I am JARVIS. How can I help you?</p>
 
-<p id="output" style="margin-top:25px;color:white;">
-Waiting for your command...
-</p>
+    <p class="status" id="status">SYSTEM ONLINE</p>
 
 </div>
 
-
 <script>
-function startListening() {
+const output = document.getElementById("output");
+const statusText = document.getElementById("status");
 
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
-        alert("Speech recognition is not supported in this browser.");
-        return;
-    }
+let recognition = null;
 
-    const recognition = new SpeechRecognition();
-
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
     recognition.lang = "en-IN";
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
-    const output = document.getElementById("output");
-
-    output.innerText = "JARVIS is listening...";
-
     recognition.onstart = function() {
-        output.innerText = "JARVIS is listening... Speak now!";
+        statusText.textContent = "LISTENING...";
     };
 
-   
-recognition.onresult = function(event) {
+    recognition.onend = function() {
+        statusText.textContent = "SYSTEM ONLINE";
+    };
 
-    const command = event.results[0][0].transcript;
-    const lowerCommand = command.toLowerCase();
+    recognition.onerror = function(event) {
+        statusText.textContent = "SYSTEM ONLINE";
 
-    output.innerText = "You said: " + command;
-    console.log("JARVIS heard:", command);
+        if (event.error === "not-allowed") {
+            output.textContent =
+                "Microphone permission was denied. Please allow microphone access.";
+        } else {
+            output.textContent =
+                "Sorry, I could not hear you. Please try again.";
+        }
+    };
 
-    // JARVIS BASIC INTELLIGENCE
+    recognition.onresult = async function(event) {
+        const command = event.results[0][0].transcript
+            .toLowerCase()
+            .trim();
 
-    let reply = "";
+        output.textContent = "You: " + command;
 
-    if (lowerCommand.includes("what is your name")) {
-        reply = "My name is JARVIS, your personal AI assistant.";
-    }
-    else if (lowerCommand.includes("who are you")) {
-        reply = "I am JARVIS, your personal artificial intelligence assistant.";
-    }
-    else if (lowerCommand.includes("how are you")) {
-        reply = "I am functioning perfectly. Thank you for asking.";
-    }
-    else if (lowerCommand.includes("good morning")) {
-        reply = "Good morning! I am ready to help you.";
-    }
-    else if (lowerCommand.includes("good night")) {
-        reply = "Good night! Have a wonderful sleep.";
-    }
-    else if (lowerCommand.includes("thank you")) {
-        reply = "You are welcome! Always happy to help.";
-    }
-    else if (lowerCommand.includes("what can you do")) {
-        reply = "I can talk with you, perform calculations, and open websites.";
-    }
+        await processCommand(command);
+    };
+}
 
-    if (reply !== "") {
-        output.innerText = "JARVIS: " + reply;
+function speak(text) {
+    output.textContent = text;
 
-        const jarvisSpeech = new SpeechSynthesisUtterance(reply);
-        jarvisSpeech.lang = "en-IN";
-        jarvisSpeech.rate = 0.9;
-
+    if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(jarvisSpeech);
 
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "en-IN";
+        speech.rate = 1;
+        speech.pitch = 1;
+
+        window.speechSynthesis.speak(speech);
+    }
+}
+
+function startListening() {
+    if (!recognition) {
+        speak("Sorry, your browser does not support speech recognition. Please use Google Chrome.");
+        return;
+    }
+
+    try {
+        window.speechSynthesis.cancel();
+        recognition.start();
+    } catch (error) {
+        statusText.textContent = "SYSTEM ONLINE";
+        output.textContent = "Please wait a moment and try again.";
+    }
+}
+
+function calculateMath(command) {
+    const cleaned = command
+        .replace(/what is|calculate|calculate this|solve|how much is/gi, "")
+        .replace(/multiplied by|times|into/gi, "*")
+        .replace(/divided by/gi, "/")
+        .replace(/plus|added to/gi, "+")
+        .replace(/minus|subtract/gi, "-")
+        .replace(/percent of/gi, "% of")
+        .trim();
+
+    const percentage = cleaned.match(
+        /^(-?\d+(?:\.\d+)?)\s*%\s*of\s*(-?\d+(?:\.\d+)?)$/
+    );
+
+    if (percentage) {
+        const answer =
+            Number(percentage[1]) * Number(percentage[2]) / 100;
+
+        return "The answer is " + answer;
+    }
+
+    const match = cleaned.match(
+        /^(-?\d+(?:\.\d+)?)\s*([+\-*/%])\s*(-?\d+(?:\.\d+)?)$/
+    );
+
+    if (!match) {
+        return null;
+    }
+
+    const a = Number(match[1]);
+    const b = Number(match[3]);
+    const operator = match[2];
+
+    let answer;
+
+    switch (operator) {
+        case "+":
+            answer = a + b;
+            break;
+        case "-":
+            answer = a - b;
+            break;
+        case "*":
+            answer = a * b;
+            break;
+        case "/":
+            if (b === 0) return "You cannot divide by zero.";
+            answer = a / b;
+            break;
+        case "%":
+            answer = a % b;
+            break;
+    }
+
+    return "The answer is " + answer;
+}
+
+async function processCommand(command) {
+
+    // BASIC JARVIS COMMANDS
+
+    if (command.includes("what is your name") ||
+        command.includes("who are you")) {
+        speak("I am JARVIS, your personal artificial intelligence assistant.");
+        return;
+    }
+
+    if (command.includes("how are you")) {
+        speak("I am functioning perfectly. Thank you for asking.");
+        return;
+    }
+
+    if (command.includes("good morning")) {
+        speak("Good morning! Have a wonderful day.");
+        return;
+    }
+
+    if (command.includes("good night")) {
+        speak("Good night. Have a great sleep.");
+        return;
+    }
+
+    if (command.includes("thank you")) {
+        speak("You are welcome. Always happy to help.");
+        return;
+    }
+
+    if (command.includes("what can you do")) {
+        speak("I can answer questions, open websites, perform calculations and assist you using artificial intelligence.");
         return;
     }
 
     // WEBSITE COMMANDS
 
-    if (lowerCommand.includes("open youtube")) {
-        output.innerText = "Opening YouTube...";
-        window.location.href = "https://www.youtube.com";
+    if (command.includes("open youtube")) {
+        speak("Opening YouTube.");
+        window.open("https://www.youtube.com", "_blank");
         return;
     }
 
-    if (lowerCommand.includes("open google")) {
-        output.innerText = "Opening Google...";
-        window.location.href = "https://www.google.com";
+    if (command.includes("open google")) {
+        speak("Opening Google.");
+        window.open("https://www.google.com", "_blank");
         return;
     }
 
-    if (lowerCommand.includes("open zeropixelx")) {
-        output.innerText = "Opening ZeroPixelx...";
-        window.location.href = "https://zeropixelx.netlify.app/";
+    if (command.includes("open zeropixelx") ||
+        command.includes("open zero pixel x")) {
+        speak("Opening ZeroPixelx.");
+        window.open("https://zeropixelx.netlify.app/", "_blank");
         return;
     }
 
-    // MATHEMATICS
+    // CALCULATOR
 
-    const result = calculateMath(command);
+    if (command.includes("calculate") ||
+        command.includes("what is") ||
+        command.includes("how much is") ||
+        command.includes("solve")) {
 
-    if (result !== null) {
-        output.innerText = "You said: " + command + "\nJARVIS: " + result;
+        const result = calculateMath(command);
 
-        const mathSpeech = new SpeechSynthesisUtterance(
-            "The answer is " + result
-        );
-
-        mathSpeech.lang = "en-IN";
-        mathSpeech.rate = 0.9;
-
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(mathSpeech);
-
-        return;
+        if (result !== null) {
+            speak(result);
+            return;
+        }
     }
 
-    // DEFAULT RESPONSE
-
-    const speech = new SpeechSynthesisUtterance(
-        "I heard you. You said " + command
-    );
-
-    speech.lang = "en-IN";
-    speech.rate = 0.9;
-    speech.pitch = 0.85;
-
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(speech);
-};
-
-
-
-    
-
-    recognition.onerror = function(event) {
-
-        output.innerText =
-            "Microphone error: " + event.error;
-
-    };
-
-    recognition.onnomatch = function() {
-        output.innerText = "Sorry, I could not understand you.";
-    };
+    // GEMINI AI CONNECTION THROUGH NETLIFY
 
     try {
-        recognition.start();
+        statusText.textContent = "THINKING...";
+
+        const response = await fetch("/.netlify/functions/jarvis", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: command
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("AI connection failed");
+        }
+
+        const data = await response.json();
+
+        if (data.reply) {
+            speak(data.reply);
+        } else {
+            speak("I received an empty response. Please try again.");
+        }
+
     } catch (error) {
-        output.innerText = "Could not start microphone: " + error.message;
+        speak("Sorry, I could not connect to my artificial intelligence system. Please check your internet connection and Netlify function.");
+    } finally {
+        statusText.textContent = "SYSTEM ONLINE";
     }
-}
-function calculateMath(command) {
-
-    const text = command.toLowerCase();
-
-    const numbers = text.match(/-?\d+(\.\d+)?/g);
-
-    if (!numbers || numbers.length < 2) {
-        return null;
-    }
-
-    const a = Number(numbers[0]);
-    const b = Number(numbers[1]);
-
-    if (text.includes("percent") || text.includes("%")) {
-
-        if (text.includes("add") || text.includes("increase")) {
-            return a + (a * b / 100);
-        }
-
-        if (text.includes("subtract") || text.includes("decrease")) {
-            return b - (b * a / 100);
-        }
-
-        return a * b / 100;
-    }
-
-    if (text.includes("plus") || text.includes("+")) {
-        return a + b;
-    }
-
-    if (text.includes("minus") || text.includes("-")) {
-        return a - b;
-    }
-
-    if (text.includes("multiply") || text.includes("multiplyed")) {
-        return a * b;
-    }
-
-    if (text.includes("divide") || text.includes("divided")) {
-        if (b === 0) return "Cannot divide by zero";
-        return a / b;
-    }
-
-    return null;
 }
 </script>
 
-
-
 </body>
-</html>
+</html>                                         
